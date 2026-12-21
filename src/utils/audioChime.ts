@@ -68,17 +68,23 @@ class PersianAudioPlayer {
     const stepDuration = Math.max(20, Math.round(durationMs / steps));
     let currentStep = 0;
 
-    this.fadeTimer = window.setInterval(() => {
+    let timerId = 0;
+    timerId = window.setInterval(() => {
       if (requestVersion !== this.requestVersion) {
-        this.clearFade();
+        window.clearInterval(timerId);
+        if (this.fadeTimer === timerId) this.fadeTimer = null;
         return;
       }
 
       currentStep += 1;
       const progress = Math.min(1, currentStep / steps);
       audio.volume = Math.max(0, Math.min(1, startVolume + (goal - startVolume) * progress));
-      if (currentStep >= steps) this.clearFade();
+      if (currentStep >= steps) {
+        window.clearInterval(timerId);
+        if (this.fadeTimer === timerId) this.fadeTimer = null;
+      }
     }, stepDuration);
+    this.fadeTimer = timerId;
   }
 
   private ensureAudio(): HTMLAudioElement | null {

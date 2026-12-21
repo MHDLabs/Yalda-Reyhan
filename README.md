@@ -15,6 +15,7 @@ A Persian, right-to-left interactive Yalda postcard built with React, TypeScript
 
 - Node.js 24 or newer.
 - npm.
+- The repository includes an .nvmrc file selecting Node.js 24.
 
 ## Development
 

@@ -25,7 +25,7 @@ export interface PersianWisdomQuote {
 
 /**
  * Editable configuration block.
- * Change sender details, postcard greeting, or live API toggle here in seconds.
+ * Change sender details, postcard greeting, music, and message content here.
  */
 export const YALDA_CONFIG = {
   SENDER_NAME: 'ارادتمند شما',
