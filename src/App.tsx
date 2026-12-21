@@ -106,7 +106,7 @@ export default function App() {
   );
 
   const handleShareLink = useCallback(async () => {
-    await handleCopyText(YALDA_CONFIG.LIVE_SITE_URL, 'پیوند صفحه یلدا با موفقیت کپی شد');
+    await handleCopyText(YALDA_CONFIG.LIVE_SITE_URL, 'لینک یادگاری کپی شد');
   }, [handleCopyText]);
 
   const handleSelectBlessing = useCallback((id: YaldaBlessing['id']) => {

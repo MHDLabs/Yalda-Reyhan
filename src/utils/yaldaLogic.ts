@@ -1,6 +1,8 @@
 import type { HafezGhazal } from '../data/hafezPool';
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const TEHRAN_TIME_ZONE = 'Asia/Tehran';
 
 export function toPersianDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);
@@ -52,52 +54,120 @@ export function formatFalForCopy(ghazal: HafezGhazal, senderName: string): strin
 
 export interface SolsticeDaylightInfo {
   label: string;
+  daylightDurationText: string;
   nightDurationText: string;
   growthNote: string;
   daysToNowruz: number;
   daylightSharePercent: number;
 }
 
+interface CalendarDate {
+  year: number;
+  month: number;
+  day: number;
+}
+
+/** Read the calendar date in Tehran, independent of the visitor's device timezone. */
+function getTehranCalendarDate(date: Date): CalendarDate {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TEHRAN_TIME_ZONE,
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+
+  const getPart = (type: 'year' | 'month' | 'day') => {
+    const value = parts.find((part) => part.type === type)?.value;
+    if (!value) {
+      throw new Error(`Could not determine Tehran calendar ${type}`);
+    }
+    return Number(value);
+  };
+
+  return {
+    year: getPart('year'),
+    month: getPart('month'),
+    day: getPart('day'),
+  };
+}
+
 /**
- * Estimates daylight duration for Tehran from the date's solar declination.
- * Sunrise and sunset include the standard atmospheric-refraction correction.
+ * Estimate sunrise-to-sunset duration for Tehran using the NOAA solar
+ * declination approximation and the conventional -0.833° sunrise altitude
+ * (including average atmospheric refraction and the Sun's apparent radius).
+ */
+function getTehranDaylightMinutes(date: Date): number {
+  const year = date.getUTCFullYear();
+  const dayOfYear = Math.floor((date.getTime() - Date.UTC(year, 0, 1)) / DAY_MS) + 1;
+  const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / DAY_MS;
+  const gamma = (2 * Math.PI * (dayOfYear - 1)) / daysInYear;
+
+  const solarDeclination =
+    0.006918 -
+    0.399912 * Math.cos(gamma) +
+    0.070257 * Math.sin(gamma) -
+    0.006758 * Math.cos(2 * gamma) +
+    0.000907 * Math.sin(2 * gamma) -
+    0.002697 * Math.cos(3 * gamma) +
+    0.00148 * Math.sin(3 * gamma);
+
+  const latitude = (35.6892 * Math.PI) / 180;
+  const sunriseZenith = (90.833 * Math.PI) / 180;
+  const cosineHourAngle =
+    Math.cos(sunriseZenith) / (Math.cos(latitude) * Math.cos(solarDeclination)) -
+    Math.tan(latitude) * Math.tan(solarDeclination);
+  const boundedCosine = Math.max(-1, Math.min(1, cosineHourAngle));
+  const hourAngleDegrees = (Math.acos(boundedCosine) * 180) / Math.PI;
+
+  return 8 * hourAngleDegrees;
+}
+
+function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return `${toPersianDigits(hours)} ساعت و ${toPersianDigits(remainingMinutes)} دقیقه`;
+}
+
+/**
+ * Provides a date-aware Tehran daylight estimate and a Nowruz countdown.
+ * The countdown targets March 20 as the approximate local calendar date of
+ * the spring equinox; the UI presents it as a day count, not an exact time.
  */
 export function getSolsticeDaylightInfo(now: Date = new Date()): SolsticeDaylightInfo {
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const day = now.getDate();
-  const msPerDay = 24 * 60 * 60 * 1000;
+  const tehranDate = getTehranCalendarDate(now);
+  const tehranDateUtc = new Date(Date.UTC(tehranDate.year, tehranDate.month - 1, tehranDate.day));
+  const todayUtc = tehranDateUtc.getTime();
 
-  // Use UTC date-only values to avoid daylight-saving and timezone boundary errors.
-  const todayUtc = Date.UTC(year, month, day);
-  const thisNowruzUtc = Date.UTC(year, 2, 20);
+  const thisNowruzUtc = Date.UTC(tehranDate.year, 2, 20);
   const targetNowruzUtc =
-    todayUtc <= thisNowruzUtc ? thisNowruzUtc : Date.UTC(year + 1, 2, 20);
-  const daysToNowruz = Math.max(0, Math.round((targetNowruzUtc - todayUtc) / msPerDay));
+    todayUtc <= thisNowruzUtc ? thisNowruzUtc : Date.UTC(tehranDate.year + 1, 2, 20);
+  const daysToNowruz = Math.max(0, Math.round((targetNowruzUtc - todayUtc) / DAY_MS));
 
-  const dayOfYear = Math.round((todayUtc - Date.UTC(year, 0, 0)) / msPerDay);
-  const latitude = (35.6892 * Math.PI) / 180;
-  const solarDeclination =
-    (-23.44 * Math.cos((2 * Math.PI * (dayOfYear + 10)) / 365.2422) * Math.PI) / 180;
-  const sunriseAltitude = (-0.833 * Math.PI) / 180;
+  const daylightMinutes = Math.round(getTehranDaylightMinutes(tehranDateUtc));
+  const nightMinutes = 24 * 60 - daylightMinutes;
+  const tomorrowDaylightMinutes = getTehranDaylightMinutes(
+    new Date(tehranDateUtc.getTime() + DAY_MS)
+  );
+  const daylightChange = tomorrowDaylightMinutes - getTehranDaylightMinutes(tehranDateUtc);
 
-  const cosineHourAngle =
-    (Math.sin(sunriseAltitude) -
-      Math.sin(latitude) * Math.sin(solarDeclination)) /
-    (Math.cos(latitude) * Math.cos(solarDeclination));
-  const hourAngle = Math.acos(Math.max(-1, Math.min(1, cosineHourAngle)));
-  const daylightHours = (24 * hourAngle) / Math.PI;
-
-  const nightMinutes = Math.round((24 - daylightHours) * 60);
-  const nightHours = Math.floor(nightMinutes / 60);
-  const remainingMinutes = nightMinutes % 60;
+  let growthNote: string;
+  if (daylightChange > 0.005) {
+    growthNote = 'روزهای تهران در حال بلندتر شدن‌اند؛ روشنایی روز کم‌کم بیشتر می‌شود.';
+  } else if (daylightChange < -0.005) {
+    growthNote = 'روزهای تهران در حال کوتاه‌تر شدن‌اند؛ روشنایی روز کم‌کم کمتر می‌شود.';
+  } else {
+    growthNote = 'طول روز در تهران نزدیک به نقطهٔ انقلاب فصلی تقریباً ثابت مانده است.';
+  }
 
   return {
     label: 'روشنایی روز در تهران',
-    nightDurationText: `${toPersianDigits(nightHours)} ساعت و ${toPersianDigits(remainingMinutes)} دقیقه شب`,
-    growthNote: 'پس از انقلاب زمستانی، روشنایی روزها در نیمکره شمالی به‌تدریج بیشتر می‌شود',
+    daylightDurationText: `روشنایی امروز: ${formatDuration(daylightMinutes)}`,
+    nightDurationText: `${formatDuration(nightMinutes)} شب`,
+    growthNote,
     daysToNowruz,
-    daylightSharePercent: Math.round((daylightHours / 24) * 100),
+    daylightSharePercent: Math.round((daylightMinutes / (24 * 60)) * 100),
   };
 }
 

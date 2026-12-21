@@ -132,7 +132,7 @@ export const HeroPostcard: React.FC<HeroPostcardProps> = ({ onJumpToFal }) => {
                 aria-valuenow={solstice.daylightSharePercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="نسبت روشنایی روز در آغاز زمستان"
+                aria-label="درصد روشنایی روز در تهران"
               >
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-amber-200 via-amber-400 to-rose-500"
@@ -141,11 +141,14 @@ export const HeroPostcard: React.FC<HeroPostcardProps> = ({ onJumpToFal }) => {
               </div>
 
               <div className="space-y-1">
+                <p className="text-xs leading-relaxed text-amber-50/84 tabular-nums">
+                  {solstice.daylightDurationText}
+                </p>
                 <p className="text-xs leading-relaxed text-amber-50/84">
                   {solstice.growthNote}
                 </p>
                 <p className="text-[11px] text-amber-200/72 tabular-nums">
-                  {solstice.nightDurationText} · محاسبه تقریبی برای تهران
+                  {solstice.nightDurationText} · برآورد خورشیدی برای تهران
                 </p>
               </div>
             </div>

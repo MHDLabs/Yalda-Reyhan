@@ -56,7 +56,7 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
             id="blessings-heading"
             className="font-poetry text-[clamp(1.85rem,3.4vw,2.75rem)] font-bold text-gold-gradient [text-wrap:balance]"
           >
-            پایان شب سیه، سپید است
+            از دل تاریکی، روشنایی می‌رسه
           </h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-amber-50/76 md:text-[15px]">
             برای خواندن هر یک از آرزوهای یلدا، روی نشانه‌های زیر لمس کنید.
@@ -126,7 +126,7 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
             data-testid="all-blessings-complete"
           >
             <p className="text-sm leading-relaxed text-amber-200/90">
-              هر سه نشان یلدا را گشودید؛ سالی سرشار از فراوانی، روشنایی و شادی پیش رویتان باد.
+              هر سه آرزو رو پیدا کردی؛ امیدوارم روزهات پر از اتفاق‌های خوب، خیال راحت و خنده‌های از ته دل باشه، ریحان.
             </p>
           </div>
         )}
@@ -147,7 +147,7 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
               className="text-[11px] text-amber-200/75 underline decoration-amber-200/30 underline-offset-4 transition-colors hover:text-amber-100 hover:decoration-amber-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/75"
               dir="ltr"
             >
-              github.com/AHM-ID/Yalda-Friends
+              github.com/MHDLabs/Yalda-Friends
             </a>
           </div>
 
@@ -157,7 +157,7 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
             className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-amber-200/25 bg-white/[0.04] px-5 py-2 text-xs font-medium text-amber-100 transition-colors duration-200 hover:border-amber-200/50 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/75 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <CopyIcon className="h-3.5 w-3.5 text-amber-200" />
-            <span>کپی لینک صفحه یلدا</span>
+            <span>کپی لینک یادگاری</span>
           </button>
         </div>
       </footer>

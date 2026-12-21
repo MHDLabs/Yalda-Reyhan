@@ -41,7 +41,7 @@ export const YALDA_CONFIG = {
     'امیدوارم زمستونت پر از خبرهای خوب، خنده‌های واقعی و لحظه‌هایی باشه که دلت بخواد چند بار دیگه زندگی‌شون کنی. و یه چیز کوچیک هم بگم: بعضی آدم‌ها حتی وقتی خودشون خبر ندارن، برای یکی دیگه یه ذره بیشتر از بقیه عزیزن.',
   GITHUB_REPO_URL: 'https://github.com/MHDLabs/Yalda-Friends',
   LIVE_SITE_URL: 'https://mhdlabs.github.io/Yalda-Friends/',
-  CREDIT_TEXT: 'ساخته شده با مهر توسط امیرحسین ملکی · تقدیم به دوستان گرامی در شب یلدا',
+  CREDIT_TEXT: 'ساخته‌شده با مهر، از طرف رفیقت برای ریحان',
 } as const;
 
 export interface PersianAudioTrack {

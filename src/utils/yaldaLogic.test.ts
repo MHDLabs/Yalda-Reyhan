@@ -54,19 +54,25 @@ test('formatFalForCopy includes title, couplets, interpretation, sender and no e
 });
 
 test('getSolsticeDaylightInfo estimates seasonal Tehran daylight and Nowruz countdown', () => {
-  const winter = getSolsticeDaylightInfo(new Date(2026, 11, 21, 12));
+  const winter = getSolsticeDaylightInfo(new Date('2026-12-21T12:00:00Z'));
   assert.equal(winter.daysToNowruz, 89);
+  assert.equal(winter.daylightDurationText, 'روشنایی امروز: ۹ ساعت و ۴۴ دقیقه');
   assert.equal(winter.nightDurationText, '۱۴ ساعت و ۱۶ دقیقه شب');
+  assert.match(winter.growthNote, /کوتاه‌تر/);
   assert.equal(winter.daylightSharePercent, 41);
 
-  const summer = getSolsticeDaylightInfo(new Date(2027, 5, 21, 12));
+  const TehranAfterSolstice = getSolsticeDaylightInfo(new Date('2026-12-21T21:00:00Z'));
+  assert.equal(TehranAfterSolstice.daysToNowruz, 88);
+  assert.match(TehranAfterSolstice.growthNote, /بلندتر/);
+
+  const summer = getSolsticeDaylightInfo(new Date('2027-06-21T12:00:00Z'));
   assert.ok(summer.daylightSharePercent > winter.daylightSharePercent);
   assert.ok(summer.nightDurationText.length > 0);
 
-  const nowruz = getSolsticeDaylightInfo(new Date(2027, 2, 20, 12));
+  const nowruz = getSolsticeDaylightInfo(new Date('2027-03-20T12:00:00Z'));
   assert.equal(nowruz.daysToNowruz, 0);
 
-  const afterNowruz = getSolsticeDaylightInfo(new Date(2027, 2, 21, 12));
+  const afterNowruz = getSolsticeDaylightInfo(new Date('2027-03-21T12:00:00Z'));
   assert.equal(afterNowruz.daysToNowruz, 365);
 
   assert.equal(
@@ -94,8 +100,8 @@ test('personalized sender details, creator credit, repository links, and zero em
   assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'برای ریحان، از طرف رفیقش');
   assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
   assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('امیرحسین ملکی'));
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('دوستان گرامی'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('ریحان'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('رفیقت'));
   assert.equal(YALDA_CONFIG.CREDIT_TEXT.includes('همکاران'), false);
 
   const allTexts: string[] = [];
