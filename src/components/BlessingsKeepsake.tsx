@@ -151,7 +151,7 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
               className="text-[11px] text-amber-200/75 underline decoration-amber-200/30 underline-offset-4 transition-colors hover:text-amber-100 hover:decoration-amber-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/75"
               dir="ltr"
             >
-              github.com/MHDLabs/Yalda-Friends
+              github.com/MHDLabs/Yalda-Reyhan
             </a>
           </div>
 
