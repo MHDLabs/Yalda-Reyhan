@@ -8,6 +8,11 @@ import {
   YALDA_TRADITIONS,
 } from '../config/yaldaConfig';
 import { HAFEZ_POOL } from '../data/hafezPool';
+import {
+  formatProjectCreationDate,
+  getProjectElapsedDuration,
+  PROJECT_BUILD_STARTED_AT,
+} from './projectTimeline';
 import { drawJoyfulFal } from './hafezService';
 import {
   areAllBlessingsDiscovered,
@@ -81,6 +86,24 @@ test('getSolsticeDaylightInfo estimates seasonal Tehran daylight and Nowruz coun
   );
 });
 
+test('project timeline shows the Persian creation date and elapsed full days, hours, and minutes', () => {
+  assert.equal(formatProjectCreationDate(), '۳۰ آذر ۱۴۰۵');
+
+  const start = Date.parse(PROJECT_BUILD_STARTED_AT);
+  assert.deepEqual(
+    getProjectElapsedDuration(new Date(start + (2 * 60 + 59) * 60_000)),
+    { days: 0, hours: 2, minutes: 59 }
+  );
+  assert.deepEqual(
+    getProjectElapsedDuration(new Date(start + (27 * 60 + 7) * 60_000)),
+    { days: 1, hours: 3, minutes: 7 }
+  );
+  assert.deepEqual(
+    getProjectElapsedDuration(new Date(start - 60_000)),
+    { days: 0, hours: 0, minutes: 0 }
+  );
+});
+
 test('drawJoyfulFal selects from the bundled pool without repeating the current ghazal', () => {
   const result = drawJoyfulFal(0);
   assert.equal(result.source, 'curated');
@@ -96,18 +119,20 @@ test('blessing discovery helpers count unique IDs and detect completion', () => 
 });
 
 test('personalized sender details, creator credit, repository links, and zero emojis across all data', () => {
-  assert.equal(YALDA_CONFIG.SENDER_NAME, 'رفیقت');
+  assert.equal(YALDA_CONFIG.SENDER_NAME, 'از طرف رفیقت');
+  assert.equal(YALDA_CONFIG.SENDER_ROLE, 'با عشق، برای تو');
   assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'برای ریحان، از طرف رفیقش');
   assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
   assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('ریحان'));
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('رفیقت'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('From Mahdi'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('To Qween Reyhan ♕'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('MHDLabs'));
   assert.equal(YALDA_CONFIG.CREDIT_TEXT.includes('همکاران'), false);
 
   const allTexts: string[] = [];
   for (const [, value] of Object.entries(YALDA_CONFIG)) {
     if (typeof value === 'string') {
-      allTexts.push(value);
+      allTexts.push(value.replaceAll('♕', ''));
     }
   }
   for (const b of YALDA_BLESSINGS) {

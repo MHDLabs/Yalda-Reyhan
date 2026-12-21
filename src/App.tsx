@@ -4,6 +4,7 @@ import { BlessingsKeepsake } from './components/BlessingsKeepsake';
 import { HafezPavilion } from './components/HafezPavilion';
 import { HeroPostcard } from './components/HeroPostcard';
 import { MiniAudioPlayer } from './components/MiniAudioPlayer';
+import { ProjectColophon } from './components/ProjectColophon';
 import { SealedCurtain } from './components/SealedCurtain';
 import { YaldaTraditions } from './components/YaldaTraditions';
 import { SoundOffIcon, SoundOnIcon } from './components/YaldaIcons';
@@ -181,6 +182,7 @@ export default function App() {
               onSelectBlessing={handleSelectBlessing}
               onShareLink={handleShareLink}
             />
+            <ProjectColophon />
           </main>
         </div>
       )}
