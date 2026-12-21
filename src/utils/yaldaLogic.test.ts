@@ -122,8 +122,8 @@ test('personalized sender details, creator credit, repository links, and zero em
   assert.equal(YALDA_CONFIG.SENDER_NAME, 'از طرف رفیقت');
   assert.equal(YALDA_CONFIG.SENDER_ROLE, 'با عشق، برای تو');
   assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'برای ریحان، از طرف رفیقش');
-  assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
-  assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
+  assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Reyhan');
+  assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Reyhan/');
   assert.equal(
     YALDA_CONFIG.CREDIT_TEXT,
     'ساخته شده در MHDLabs با کمی اعصاب خوردی از AI و شکستن کیبورد...'

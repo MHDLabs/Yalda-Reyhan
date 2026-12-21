@@ -1,13 +1,13 @@
-# Yalda Friends
+# Yalda Reyhan
 
 A Persian, right-to-left Yalda experience built as an interactive digital postcard. It brings together a personal greeting, an offline Hafez fortune, Persian traditions, poetry, wishes, and optional instrumental music.
 
 <p align="center">
-  <a href="https://mhdlabs.github.io/Yalda-Friends/"><strong>Open the live experience</strong></a>
+  <a href="https://mhdlabs.github.io/Yalda-Reyhan/"><strong>Open the live experience</strong></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/MHDLabs/Yalda-Friends/actions/workflows/deploy.yml"><img alt="Build, test, and deploy" src="https://github.com/MHDLabs/Yalda-Friends/actions/workflows/deploy.yml/badge.svg"></a>
+  <a href="https://github.com/MHDLabs/Yalda-Reyhan/actions/workflows/deploy.yml"><img alt="Build, test, and deploy" src="https://github.com/MHDLabs/Yalda-Reyhan/actions/workflows/deploy.yml/badge.svg"></a>
 </p>
 
 ## Highlights
@@ -22,7 +22,7 @@ A Persian, right-to-left Yalda experience built as an interactive digital postca
 
 ## Preview
 
-**Live site:** https://mhdlabs.github.io/Yalda-Friends/
+**Live site:** https://mhdlabs.github.io/Yalda-Reyhan/
 
 The experience is designed primarily for Persian content and right-to-left reading.
 
@@ -74,7 +74,7 @@ The curated Hafez collection is stored separately in **[`src/data/hafezPool.ts`]
 
 ## How it works
 
-Yalda Friends is a static frontend application. It has no backend, database, account system, or required API keys.
+Yalda Reyhan is a static frontend application. It has no backend, database, account system, or required API keys.
 
 - Hafez fortunes are selected from data bundled with the application and work offline.
 - Music is loaded from Internet Archive when a visitor chooses to play it.
@@ -96,7 +96,7 @@ It uses Node.js 24 to:
 For deployment, set the repository's Pages source to **GitHub Actions**. The production base path is configured for this repository:
 
 ```text
-https://mhdlabs.github.io/Yalda-Friends/
+https://mhdlabs.github.io/Yalda-Reyhan/
 ```
 
 ## Project layout

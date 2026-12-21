@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === 'true' ? '/Yalda-Friends/' : '/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/Yalda-Reyhan/' : '/',
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],

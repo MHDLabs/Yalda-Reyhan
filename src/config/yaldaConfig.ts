@@ -39,8 +39,8 @@ export const YALDA_CONFIG = {
     'ریحان، خواستم امسال به‌جای یه تبریک تکراری، یه گوشه از یلدا رو مخصوص تو نگه دارم. از اون آدم‌هایی هستی که بودن و حرف زدن باهاشون، بی‌سروصدا حال آدم رو بهتر می‌کنه. شاید این فقط یه کارت یلدایی باشه، ولی انتخاب اینکه برای چه کسی ساخته بشه، اتفاقی نبوده.',
   POSTCARD_SECOND_PARAGRAPH:
     'امیدوارم زمستونت پر از خبرهای خوب، خنده‌های واقعی و لحظه‌هایی باشه که دلت بخواد چند بار دیگه زندگی‌شون کنی. و یه چیز کوچیک هم بگم: بعضی آدم‌ها حتی وقتی خودشون خبر ندارن، برای یکی دیگه یه ذره بیشتر از بقیه عزیزن.',
-  GITHUB_REPO_URL: 'https://github.com/MHDLabs/Yalda-Friends',
-  LIVE_SITE_URL: 'https://mhdlabs.github.io/Yalda-Friends/',
+  GITHUB_REPO_URL: 'https://github.com/MHDLabs/Yalda-Reyhan',
+  LIVE_SITE_URL: 'https://mhdlabs.github.io/Yalda-Reyhan/',
   CREDIT_TEXT: 'ساخته شده در MHDLabs با کمی اعصاب خوردی از AI و شکستن کیبورد...',
 } as const;
 
