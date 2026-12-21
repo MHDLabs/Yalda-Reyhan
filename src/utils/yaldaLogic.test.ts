@@ -89,9 +89,9 @@ test('blessing discovery helpers count unique IDs and detect completion', () => 
   assert.equal(areAllBlessingsDiscovered(['pomegranate', 'candle', 'watermelon'], 3), true);
 });
 
-test('creator branding, no colleagues wording, no edition jargon, and zero emojis across all data', () => {
-  assert.equal(YALDA_CONFIG.SENDER_NAME, 'ارادتمند شما');
-  assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'تقدیم به دوستان گرامی');
+test('personalized sender details, creator credit, repository links, and zero emojis across all data', () => {
+  assert.equal(YALDA_CONFIG.SENDER_NAME, 'رفیقت');
+  assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'برای ریحان، از طرف رفیقش');
   assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
   assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
   assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('امیرحسین ملکی'));
