@@ -3,11 +3,12 @@ import { AmbientCanvas } from './components/AmbientCanvas';
 import { BlessingsKeepsake } from './components/BlessingsKeepsake';
 import { HafezPavilion } from './components/HafezPavilion';
 import { HeroPostcard } from './components/HeroPostcard';
+import { MiniAudioPlayer } from './components/MiniAudioPlayer';
 import { SealedCurtain } from './components/SealedCurtain';
 import { YaldaTraditions } from './components/YaldaTraditions';
 import { SoundOffIcon, SoundOnIcon } from './components/YaldaIcons';
 import { YALDA_CONFIG, type YaldaBlessing } from './config/yaldaConfig';
-import { playGentleChime, yaldaMusic } from './utils/audioChime';
+import { playGentleChime, yaldaMusic, type AudioPlayerState } from './utils/audioChime';
 
 function readAutostartParam(): boolean {
   if (typeof window === 'undefined') {
@@ -20,7 +21,8 @@ function readAutostartParam(): boolean {
 export default function App() {
   const [isOpened, setIsOpened] = useState<boolean>(readAutostartParam);
   const [isUnsealing, setIsUnsealing] = useState<boolean>(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
+  const [audioState, setAudioState] = useState<AudioPlayerState>(() => yaldaMusic.getState());
+  const [showPlayer, setShowPlayer] = useState<boolean>(false);
   const [discoveredBlessings, setDiscoveredBlessings] = useState<string[]>([]);
   const [activeBlessingId, setActiveBlessingId] = useState<YaldaBlessing['id'] | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -30,15 +32,6 @@ export default function App() {
     document.body.dataset.state = isOpened ? 'opened' : 'sealed';
   }, [isOpened]);
 
-  useEffect(() => {
-    return () => {
-      yaldaMusic.stop();
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
-
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimerRef.current !== null) {
@@ -46,42 +39,52 @@ export default function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 2800);
+    }, 3000);
   }, []);
 
-  const maybePlayChime = useCallback(
-    (variant: 'unseal' | 'reveal' | 'blessing') => {
-      if (soundEnabled) {
-        playGentleChime(variant);
+  useEffect(() => {
+    const unsubscribe = yaldaMusic.subscribe((next) => {
+      setAudioState(next);
+      if (next.error) {
+        showToast(next.error);
       }
-    },
-    [soundEnabled]
-  );
+    });
+    return () => {
+      unsubscribe();
+      yaldaMusic.stop();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, [showToast]);
 
   const handleToggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) {
-        yaldaMusic.start();
-        showToast('موسیقی آرام یلدا فعال شد');
-      } else {
-        yaldaMusic.stop();
-        showToast('موسیقی یلدا متوقف شد');
-      }
-      return next;
-    });
-  }, [showToast]);
+    if (audioState.isPlaying) {
+      yaldaMusic.stop();
+      showToast('موسیقی یلدا متوقف شد');
+    } else {
+      setShowPlayer(true);
+      void yaldaMusic.start();
+    }
+  }, [audioState.isPlaying, showToast]);
+
+  const handleNextTrack = useCallback(() => {
+    setShowPlayer(true);
+    void yaldaMusic.nextTrack();
+  }, []);
+
+  const handlePrevTrack = useCallback(() => {
+    setShowPlayer(true);
+    void yaldaMusic.prevTrack();
+  }, []);
 
   const handleOpenPostcard = useCallback(() => {
     setIsUnsealing(true);
-    if (soundEnabled) {
-      playGentleChime('unseal');
-    }
     window.setTimeout(() => {
       setIsOpened(true);
       setIsUnsealing(false);
     }, 580);
-  }, [soundEnabled]);
+  }, []);
 
   const handleJumpToFal = useCallback(() => {
     const el = document.getElementById('hafez');
@@ -118,14 +121,16 @@ export default function App() {
     await handleCopyText(YALDA_CONFIG.LIVE_SITE_URL, 'پیوند صفحه یلدا با موفقیت کپی شد');
   }, [handleCopyText]);
 
-  const handleSelectBlessing = useCallback(
-    (id: YaldaBlessing['id']) => {
-      setActiveBlessingId(id);
-      setDiscoveredBlessings((prev) => (prev.includes(id) ? prev : [...prev, id]));
-      maybePlayChime('blessing');
-    },
-    [maybePlayChime]
-  );
+  const handleSelectBlessing = useCallback((id: YaldaBlessing['id']) => {
+    setActiveBlessingId(id);
+    setDiscoveredBlessings((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const maybePlayChime = useCallback((variant: 'unseal' | 'reveal' | 'blessing') => {
+    if (audioState.isPlaying) {
+      playGentleChime(variant);
+    }
+  }, [audioState.isPlaying]);
 
   return (
     <div className="relative min-h-screen w-full text-amber-50">
@@ -139,7 +144,7 @@ export default function App() {
         <SealedCurtain
           onOpen={handleOpenPostcard}
           isUnsealing={isUnsealing}
-          soundEnabled={soundEnabled}
+          soundEnabled={audioState.isPlaying}
           onToggleSound={handleToggleSound}
         />
       )}
@@ -190,25 +195,25 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleToggleSound}
-                aria-label={soundEnabled ? 'قطع موسیقی آرام یلدا' : 'پخش موسیقی آرام یلدا'}
-                aria-pressed={soundEnabled}
+                aria-label={audioState.isPlaying ? 'قطع موسیقی آرام یلدا' : 'پخش موسیقی آرام یلدا'}
+                aria-pressed={audioState.isPlaying}
                 className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/75 whitespace-nowrap shrink-0 cursor-pointer ${
-                  soundEnabled
+                  audioState.isPlaying
                     ? 'border-amber-200/55 bg-rose-900/40 text-amber-100'
                     : 'border-amber-200/22 bg-white/[0.04] text-amber-100/88 hover:border-amber-200/45 hover:bg-white/[0.08]'
                 }`}
               >
-                {soundEnabled ? (
+                {audioState.isPlaying ? (
                   <SoundOnIcon className="h-4 w-4 text-amber-200 shrink-0" />
                 ) : (
                   <SoundOffIcon className="h-4 w-4 text-amber-100/75 shrink-0" />
                 )}
-                <span>{soundEnabled ? 'موسیقی روشن' : 'پخش موسیقی'}</span>
+                <span>{audioState.isPlaying ? 'موسیقی روشن' : 'پخش موسیقی'}</span>
               </button>
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 md:px-8">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 sm:px-6 md:px-8">
             <HeroPostcard onJumpToFal={handleJumpToFal} />
             <HafezPavilion
               onPlayChime={maybePlayChime}
@@ -225,12 +230,24 @@ export default function App() {
         </div>
       )}
 
+      {/* Compact floating player for switching real Santur & Tar recordings */}
+      {showPlayer && (
+        <MiniAudioPlayer
+          state={audioState}
+          onToggle={handleToggleSound}
+          onNext={handleNextTrack}
+          onPrev={handlePrevTrack}
+        />
+      )}
+
       {/* Sleek toast notification (zero emojis) */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-toast-in fixed bottom-6 left-1/2 z-50 rounded-xl border border-amber-200/35 bg-[#200610]/94 px-5 py-3 text-xs font-medium text-amber-50 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl whitespace-nowrap"
+          className={`animate-toast-in fixed left-1/2 z-50 rounded-xl border border-amber-200/35 bg-[#200610]/94 px-5 py-3 text-xs font-medium text-amber-50 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl whitespace-nowrap ${
+            showPlayer ? 'bottom-22' : 'bottom-6'
+          }`}
         >
           {toastMessage}
         </div>

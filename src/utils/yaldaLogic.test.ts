@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  PERSIAN_AUDIO_TRACKS,
   PERSIAN_WISDOM_QUOTES,
   YALDA_BLESSINGS,
   YALDA_CONFIG,
@@ -85,6 +86,12 @@ test('creator branding, no colleagues wording, no edition jargon, and zero emoji
   }
   for (const t of YALDA_TRADITIONS) {
     allTexts.push(t.title, t.subtitle, t.summary, t.detail, t.symbolMeaning);
+  }
+  assert.ok(PERSIAN_AUDIO_TRACKS.length >= 3);
+  for (const track of PERSIAN_AUDIO_TRACKS) {
+    assert.ok(track.url.startsWith('https://'));
+    assert.ok(track.url.endsWith('.mp3'));
+    allTexts.push(track.title, track.instrument, track.artist);
   }
   for (const q of PERSIAN_WISDOM_QUOTES) {
     allTexts.push(q.poet, q.theme, q.first, q.second);

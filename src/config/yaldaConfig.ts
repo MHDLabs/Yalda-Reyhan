@@ -47,6 +47,42 @@ export const YALDA_CONFIG = {
   CREDIT_TEXT: 'ساخته شده با مهر توسط امیرحسین ملکی · تقدیم به دوستان گرامی در شب یلدا',
 } as const;
 
+export interface PersianAudioTrack {
+  id: string;
+  title: string;
+  instrument: string;
+  artist: string;
+  url: string;
+}
+
+/**
+ * Curated real instrumental Persian classical recordings (zero vocals).
+ * Streamed directly from Internet Archive with CORS enabled.
+ */
+export const PERSIAN_AUDIO_TRACKS: readonly PersianAudioTrack[] = [
+  {
+    id: 'payvar-chahargah',
+    title: 'دستگاه چهارگاه',
+    instrument: 'سنتور و تار',
+    artist: 'فرامرز پایور و هوشنگ ظریف',
+    url: 'https://archive.org/download/santur-faramarz-payvar/03Dastgah_Chahargah.mp3',
+  },
+  {
+    id: 'majd-esfahan',
+    title: 'آواز اصفهان',
+    instrument: 'تکنوازی تار',
+    artist: 'استاد لطف‌الله مجد',
+    url: 'https://archive.org/download/Asatid_Musighi_Iran_-_Lotfollah_Majd_Tar/05.%20Esfahan.mp3',
+  },
+  {
+    id: 'payvar-homayoun',
+    title: 'دستگاه همایون',
+    instrument: 'تکنوازی سنتور',
+    artist: 'استاد فرامرز پایور',
+    url: 'https://archive.org/download/santur-faramarz-payvar/02Dastgah_Homayoun.mp3',
+  },
+] as const;
+
 export const YALDA_BLESSINGS: readonly YaldaBlessing[] = [
   {
     id: 'pomegranate',
