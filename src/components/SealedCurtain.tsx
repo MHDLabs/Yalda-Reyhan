@@ -58,7 +58,7 @@ export const SealedCurtain: React.FC<SealedCurtainProps> = ({
         </div>
 
         <h1 className="font-poetry mb-3 text-4xl font-bold leading-snug text-gold-gradient md:text-5xl [text-wrap:balance]">
-          شب یلدا مبارک
+          یلدات مبارک، ریحان
         </h1>
 
         <p className="mb-9 max-w-sm text-base leading-relaxed text-amber-50/82 md:text-lg">
@@ -70,7 +70,7 @@ export const SealedCurtain: React.FC<SealedCurtainProps> = ({
           onClick={onOpen}
           className="group relative inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-200/50 bg-gradient-to-l from-rose-800/90 via-rose-700/90 to-rose-800/90 px-9 py-3 text-sm font-medium text-amber-50 shadow-[0_12px_32px_-12px_rgba(225,29,72,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/80 hover:from-rose-700 hover:to-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span>گشودن کارت پستال</span>
+          <span>دیدن یادگاری</span>
         </button>
 
         <p className="mt-7 text-xs text-amber-100/60">

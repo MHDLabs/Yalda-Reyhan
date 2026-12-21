@@ -81,7 +81,7 @@ export const HafezPavilion: React.FC<HafezPavilionProps> = ({ onCopyText }) => {
           id="hafez-heading"
           className="font-poetry text-[clamp(1.9rem,3.6vw,2.9rem)] font-bold text-gold-gradient [text-wrap:balance]"
         >
-          فال حافظ — نیت و گشایش
+          ببین حافظ امشب چی برات داره
         </h2>
       </div>
 
@@ -96,14 +96,14 @@ export const HafezPavilion: React.FC<HafezPavilionProps> = ({ onCopyText }) => {
           <div className="mx-auto flex max-w-xl flex-col items-center py-6 text-center md:py-10">
             <DivanBookEmblem className="mb-6 h-16 w-16 md:h-20 md:w-20" />
             <p className="mb-8 text-base leading-loose text-amber-50/86 md:text-lg">
-              چشمان خود را ببندید، نیتی کنید و دکمه زیر را لمس نمایید تا پیامی روشن از لسان‌الغیب برایتان گشوده شود.
+              یه نیت قشنگ توی دلت داشته باش و دیوان رو باز کن؛ ببین امشب چه بیتی نصیبت می‌شه.
             </p>
             <button
               type="button"
               onClick={handleDrawFal}
               className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-amber-200/50 bg-gradient-to-l from-rose-800/90 via-rose-700/90 to-rose-800/90 px-8 py-3 text-sm font-medium text-amber-50 shadow-[0_12px_32px_-12px_rgba(225,29,72,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/80 hover:from-rose-700 hover:to-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              دریافت فال و پیام یلدا
+              فال من رو بگیر
             </button>
           </div>
         )}
@@ -120,10 +120,10 @@ export const HafezPavilion: React.FC<HafezPavilionProps> = ({ onCopyText }) => {
               <ShamsehEmblem className="animate-shamseh-divine h-40 w-40" />
             </div>
             <p className="font-poetry text-2xl text-amber-100">
-              در حال گشایش دیوان حافظ
+              ببینیم حافظ چه پیامی برات آورده...
             </p>
             <p className="mt-2 text-xs text-amber-200/70">
-              لحظه‌ای با نیت خویش همراه باشید
+              یه لحظه با نیتت همراه بمون...
             </p>
           </div>
         )}

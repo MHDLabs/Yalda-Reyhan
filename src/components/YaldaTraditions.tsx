@@ -89,10 +89,10 @@ export const YaldaTraditions: React.FC = () => {
           id="culture-heading"
           className="font-poetry text-[clamp(1.9rem,3.6vw,2.9rem)] font-bold text-gold-gradient [text-wrap:balance]"
         >
-          آیین‌ها و فرهنگ شب یلدا
+          قصه‌های قدیمی شب یلدا
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-amber-50/78 md:text-[15px]">
-          هر بخش از این جشن هزارساله، نشانی از امید، مهرورزی و پیروزی روشنایی بر تیرگی است.
+          از انار و حافظ تا دورهمی‌های گرم؛ هرکدوم از این رسم‌ها یه گوشه از زیبایی این شب رو با خودشون دارن.
         </p>
       </div>
 
