@@ -124,9 +124,10 @@ test('personalized sender details, creator credit, repository links, and zero em
   assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'برای ریحان، از طرف رفیقش');
   assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
   assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('From Mahdi'));
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('To Qween Reyhan ♕'));
-  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('MHDLabs'));
+  assert.equal(
+    YALDA_CONFIG.CREDIT_TEXT,
+    'ساخته شده در MHDLabs با کمی اعصاب خوردی از AI و شکستن کیبورد...'
+  );
   assert.equal(YALDA_CONFIG.CREDIT_TEXT.includes('همکاران'), false);
 
   const allTexts: string[] = [];

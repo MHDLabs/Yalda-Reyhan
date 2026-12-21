@@ -140,6 +140,10 @@ export const BlessingsKeepsake: React.FC<BlessingsKeepsakeProps> = ({
             <p className="text-xs leading-relaxed text-amber-100/72">
               {YALDA_CONFIG.CREDIT_TEXT}
             </p>
+            <div className="flex flex-col items-center gap-0.5 text-[11px] font-medium tracking-wide text-amber-200/80 sm:items-start" dir="ltr">
+              <span>From Mahdi</span>
+              <span className="text-amber-100/65">To Qween Reyhan♕</span>
+            </div>
             <a
               href={YALDA_CONFIG.GITHUB_REPO_URL}
               target="_blank"

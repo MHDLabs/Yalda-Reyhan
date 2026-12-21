@@ -41,7 +41,7 @@ export const YALDA_CONFIG = {
     'امیدوارم زمستونت پر از خبرهای خوب، خنده‌های واقعی و لحظه‌هایی باشه که دلت بخواد چند بار دیگه زندگی‌شون کنی. و یه چیز کوچیک هم بگم: بعضی آدم‌ها حتی وقتی خودشون خبر ندارن، برای یکی دیگه یه ذره بیشتر از بقیه عزیزن.',
   GITHUB_REPO_URL: 'https://github.com/MHDLabs/Yalda-Friends',
   LIVE_SITE_URL: 'https://mhdlabs.github.io/Yalda-Friends/',
-  CREDIT_TEXT: 'ساخته شده در MHDLabs با کمی اعصاب خوردی از AI و شکستن کیبورد... · From Mahdi · To Qween Reyhan ♕',
+  CREDIT_TEXT: 'ساخته شده در MHDLabs با کمی اعصاب خوردی از AI و شکستن کیبورد...',
 } as const;
 
 export interface PersianAudioTrack {
