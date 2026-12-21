@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  PERSIAN_WISDOM_QUOTES,
+  YALDA_BLESSINGS,
+  YALDA_CONFIG,
+  YALDA_TRADITIONS,
+} from '../config/yaldaConfig';
+import { HAFEZ_POOL } from '../data/hafezPool';
+import {
+  areAllBlessingsDiscovered,
+  containsEmoji,
+  countDiscoveredBlessings,
+  formatFalForCopy,
+  getSolsticeDaylightInfo,
+  pickNextGhazalIndex,
+  toPersianDigits,
+} from './yaldaLogic';
+
+test('toPersianDigits converts ASCII digits to Persian digits', () => {
+  assert.equal(toPersianDigits(440), '۴۴۰');
+  assert.equal(toPersianDigits('2026-12-21'), '۲۰۲۶-۱۲-۲۱');
+});
+
+test('pickNextGhazalIndex never repeats the current ghazal when pool has multiple items', () => {
+  for (let current = 0; current < 10; current += 1) {
+    for (const r of [0, 0.15, 0.5, 0.85, 0.999]) {
+      const next = pickNextGhazalIndex(10, current, r);
+      assert.notEqual(next, current);
+      assert.ok(next >= 0 && next < 10);
+    }
+  }
+});
+
+test('pickNextGhazalIndex handles initial null and single-item pools', () => {
+  assert.equal(pickNextGhazalIndex(5, null, 0.4), 2);
+  assert.equal(pickNextGhazalIndex(1, 0, 0.8), 0);
+  assert.equal(pickNextGhazalIndex(0, null, 0.5), 0);
+});
+
+test('formatFalForCopy includes title, couplets, interpretation, sender and no emojis', () => {
+  const ghazal = HAFEZ_POOL[0];
+  const formatted = formatFalForCopy(ghazal, YALDA_CONFIG.SENDER_NAME);
+  assert.ok(formatted.includes(ghazal.title));
+  assert.ok(formatted.includes(ghazal.couplets[0].first));
+  assert.ok(formatted.includes(ghazal.interpretation));
+  assert.ok(formatted.includes(YALDA_CONFIG.SENDER_NAME));
+  assert.equal(formatted.includes('امیرحسین ملکی'), false);
+  assert.equal(formatted.includes('قزوینی'), false);
+  assert.equal(formatted.includes('همکاران'), false);
+  assert.equal(containsEmoji(formatted), false);
+});
+
+test('getSolsticeDaylightInfo returns positive daylight progression values', () => {
+  const info = getSolsticeDaylightInfo(new Date('2026-12-21T18:00:00Z'));
+  assert.ok(info.daysToNowruz >= 88 && info.daysToNowruz <= 92);
+  assert.ok(info.daylightSharePercent > 0 && info.daylightSharePercent < 100);
+  assert.equal(containsEmoji(info.label + info.growthNote + info.nightDurationText), false);
+});
+
+test('blessing discovery helpers count unique IDs and detect completion', () => {
+  assert.equal(countDiscoveredBlessings([]), 0);
+  assert.equal(countDiscoveredBlessings(['pomegranate', 'pomegranate']), 1);
+  assert.equal(areAllBlessingsDiscovered(['pomegranate', 'candle'], 3), false);
+  assert.equal(areAllBlessingsDiscovered(['pomegranate', 'candle', 'watermelon'], 3), true);
+});
+
+test('creator branding, no colleagues wording, no edition jargon, and zero emojis across all data', () => {
+  assert.equal(YALDA_CONFIG.SENDER_NAME, 'ارادتمند شما');
+  assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'تقدیم به دوستان گرامی');
+  assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/AHM-ID/Yalda-Friends');
+  assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://ahm-id.github.io/Yalda-Friends/');
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('امیرحسین ملکی'));
+  assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('دوستان گرامی'));
+  assert.equal(YALDA_CONFIG.CREDIT_TEXT.includes('همکاران'), false);
+
+  const allTexts: string[] = [];
+  for (const [, value] of Object.entries(YALDA_CONFIG)) {
+    if (typeof value === 'string') {
+      allTexts.push(value);
+    }
+  }
+  for (const b of YALDA_BLESSINGS) {
+    allTexts.push(b.title, b.subtitle, b.wish, b.closingLine);
+  }
+  for (const t of YALDA_TRADITIONS) {
+    allTexts.push(t.title, t.subtitle, t.summary, t.detail, t.symbolMeaning);
+  }
+  for (const q of PERSIAN_WISDOM_QUOTES) {
+    allTexts.push(q.poet, q.theme, q.first, q.second);
+  }
+  for (const g of HAFEZ_POOL) {
+    allTexts.push(g.sourceLabel, g.title, g.theme, g.interpretation);
+    for (const c of g.couplets) {
+      allTexts.push(c.first, c.second);
+    }
+  }
+
+  for (const text of allTexts) {
+    assert.equal(containsEmoji(text), false, `Unexpected emoji in: ${text}`);
+    assert.equal(text.includes('همکاران'), false, `Unexpected colleagues text in: ${text}`);
+    assert.equal(text.includes('قزوینی'), false, `Unexpected edition jargon in: ${text}`);
+  }
+});

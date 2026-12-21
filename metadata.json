@@ -1,0 +1,6 @@
+{
+  "name": "شب یلدا — کارت پستال تعاملی و فال حافظ",
+  "description": "کارت پستال دیجیتال و تعاملی شب یلدا؛ همراه با موسیقی آرام ایرانی، فال حافظ امیدبخش و معرفی آیین‌های شب چله ویژه دوستان گرامی.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
