@@ -1,63 +1,122 @@
-# Yalda-Friends
+# Yalda Friends
 
-A Persian, right-to-left interactive Yalda postcard built with React, TypeScript, Vite, and Tailwind CSS.
+A Persian, right-to-left Yalda experience built as an interactive digital postcard. It brings together a personal greeting, an offline Hafez fortune, Persian traditions, poetry, wishes, and optional instrumental music.
 
-## Features
+<p align="center">
+  <a href="https://mhdlabs.github.io/Yalda-Friends/"><strong>Open the live experience</strong></a>
+</p>
 
-- Animated opening curtain and a personalized Yalda greeting.
-- Offline Hafez fortune flow backed by a curated collection of ghazals.
-- Persian Yalda traditions and a navigable collection of literary couplets.
-- Optional Persian instrumental music with playlist controls.
-- Interactive wishes, copyable fortune text, and a shareable site link.
-- Responsive layout, keyboard-accessible tradition tabs, and reduced-motion support.
+<p align="center">
+  <a href="https://github.com/MHDLabs/Yalda-Friends/actions/workflows/deploy.yml"><img alt="Build, test, and deploy" src="https://github.com/MHDLabs/Yalda-Friends/actions/workflows/deploy.yml/badge.svg"></a>
+</p>
 
-## Requirements
+## Highlights
 
-- Node.js 24 or newer.
-- npm.
-- The repository includes an .nvmrc file selecting Node.js 24.
+- **A welcoming postcard:** an animated opening and a personalized Yalda greeting.
+- **Hafez fortune:** draw from a curated collection bundled with the app; no API or network request is needed.
+- **Yalda traditions:** explore short explanations of the customs, symbols, and meaning of Shab-e Yalda.
+- **Persian poetry:** browse a small collection of literary couplets.
+- **Personal wishes:** interact with themed wishes and copy fortune text to share.
+- **Instrumental music:** an optional playlist with playback controls. Audio is streamed from Internet Archive only after the visitor starts playback.
+- **Accessible and responsive UI:** supports keyboard navigation for tradition tabs and respects reduced-motion preferences.
 
-## Development
+## Preview
 
-Install dependencies:
+**Live site:** https://mhdlabs.github.io/Yalda-Friends/
 
-    npm install
+The experience is designed primarily for Persian content and right-to-left reading.
 
-Start the local development server:
+## Getting started
 
-    npm run dev
+### Requirements
 
-Run the checks used by CI:
+- Node.js 24 or newer
+- npm
 
-    npm run typecheck
-    npm test
-    npm run build
+The repository includes an `.nvmrc` file set to Node.js 24.
 
-The development and preview servers bind to 127.0.0.1 by default.
+### Install and run
 
-## Configuration
+```bash
+npm install
+npm run dev
+```
 
-Edit src/config/yaldaConfig.ts to change the greeting, sender text, audio playlist, wishes, traditions, and share URL. Hafez ghazals are stored in src/data/hafezPool.ts.
+Vite starts the development server at **http://127.0.0.1:3000**.
 
-The application has no backend and does not require API keys. Hafez draws use the bundled local collection, so that feature works offline. Music is streamed from Internet Archive after the visitor explicitly starts playback. The Persian fonts are loaded from Google Fonts.
+### Project checks
 
-## Deployment
+Run the same core checks used by the GitHub Actions workflow:
 
-The main branch is type-checked, tested, built, and deployed to GitHub Pages by .github/workflows/deploy.yml using Node.js 24.
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-In repository settings, configure Pages to use GitHub Actions as its deployment source. The Vite production base path is configured for:
+To preview a production build locally:
 
-    https://mhdlabs.github.io/Yalda-Friends/
+```bash
+npm run preview
+```
 
-## Project structure
+## Customization
 
-- src/App.tsx: application state and page composition.
-- src/components/: UI components.
-- src/config/yaldaConfig.ts: editable presentation and content configuration.
-- src/data/hafezPool.ts: curated Hafez collection.
-- src/utils/: audio, fortune selection, and tested utility logic.
-- .github/workflows/deploy.yml: CI and Pages deployment.
+Most presentation text and visitor-facing content can be changed in **[`src/config/yaldaConfig.ts`](src/config/yaldaConfig.ts)**. This file contains:
+
+- Sender details and postcard greeting
+- Share and live-site URLs
+- The instrumental music playlist
+- Themed wishes and Yalda traditions
+- Persian wisdom quotes
+
+The curated Hafez collection is stored separately in **[`src/data/hafezPool.ts`](src/data/hafezPool.ts)**.
+
+## How it works
+
+Yalda Friends is a static frontend application. It has no backend, database, account system, or required API keys.
+
+- Hafez fortunes are selected from data bundled with the application and work offline.
+- Music is loaded from Internet Archive when a visitor chooses to play it.
+- Persian fonts are loaded from Google Fonts, so font requests require an internet connection.
+- The production build is generated by Vite and published through GitHub Pages.
+
+## GitHub Pages deployment
+
+The workflow in **[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)** runs on pushes to `main` and can also be started manually through GitHub Actions.
+
+It uses Node.js 24 to:
+
+1. Install dependencies.
+2. Run the TypeScript check.
+3. Run the unit tests.
+4. Build the production site.
+5. Upload and deploy the GitHub Pages artifact.
+
+For deployment, set the repository's Pages source to **GitHub Actions**. The production base path is configured for this repository:
+
+```text
+https://mhdlabs.github.io/Yalda-Friends/
+```
+
+## Project layout
+
+```text
+src/
+├── components/             UI components
+├── config/
+│   └── yaldaConfig.ts      Editable greeting, playlist, and content
+├── data/
+│   └── hafezPool.ts        Local Hafez collection
+└── utils/
+    └── yaldaLogic.test.ts  Unit tests for shared logic
+
+.github/workflows/
+└── deploy.yml              Verification and GitHub Pages deployment
+
+vite.config.ts               Vite and GitHub Pages configuration
+```
 
 ## License
 
-No license is currently declared. Contact the repository owner before reusing or redistributing this project.
+No license is currently declared in this repository. Please contact the repository owner before reusing or redistributing the project.
