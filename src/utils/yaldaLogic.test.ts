@@ -8,6 +8,7 @@ import {
   YALDA_TRADITIONS,
 } from '../config/yaldaConfig';
 import { HAFEZ_POOL } from '../data/hafezPool';
+import { drawJoyfulFal } from './hafezService';
 import {
   areAllBlessingsDiscovered,
   containsEmoji,
@@ -52,11 +53,33 @@ test('formatFalForCopy includes title, couplets, interpretation, sender and no e
   assert.equal(containsEmoji(formatted), false);
 });
 
-test('getSolsticeDaylightInfo returns positive daylight progression values', () => {
-  const info = getSolsticeDaylightInfo(new Date('2026-12-21T18:00:00Z'));
-  assert.ok(info.daysToNowruz >= 88 && info.daysToNowruz <= 92);
-  assert.ok(info.daylightSharePercent > 0 && info.daylightSharePercent < 100);
-  assert.equal(containsEmoji(info.label + info.growthNote + info.nightDurationText), false);
+test('getSolsticeDaylightInfo estimates seasonal Tehran daylight and Nowruz countdown', () => {
+  const winter = getSolsticeDaylightInfo(new Date(2026, 11, 21, 12));
+  assert.equal(winter.daysToNowruz, 89);
+  assert.equal(winter.nightDurationText, '۱۴ ساعت و ۱۶ دقیقه شب');
+  assert.equal(winter.daylightSharePercent, 41);
+
+  const summer = getSolsticeDaylightInfo(new Date(2027, 5, 21, 12));
+  assert.ok(summer.daylightSharePercent > winter.daylightSharePercent);
+  assert.ok(summer.nightDurationText.length > 0);
+
+  const nowruz = getSolsticeDaylightInfo(new Date(2027, 2, 20, 12));
+  assert.equal(nowruz.daysToNowruz, 0);
+
+  const afterNowruz = getSolsticeDaylightInfo(new Date(2027, 2, 21, 12));
+  assert.equal(afterNowruz.daysToNowruz, 365);
+
+  assert.equal(
+    containsEmoji(winter.label + winter.growthNote + winter.nightDurationText),
+    false
+  );
+});
+
+test('drawJoyfulFal selects from the bundled pool without repeating the current ghazal', () => {
+  const result = drawJoyfulFal(0);
+  assert.equal(result.source, 'curated');
+  assert.equal(result.ghazal, HAFEZ_POOL[result.index]);
+  assert.notEqual(result.index, 0);
 });
 
 test('blessing discovery helpers count unique IDs and detect completion', () => {
@@ -69,8 +92,8 @@ test('blessing discovery helpers count unique IDs and detect completion', () => 
 test('creator branding, no colleagues wording, no edition jargon, and zero emojis across all data', () => {
   assert.equal(YALDA_CONFIG.SENDER_NAME, 'ارادتمند شما');
   assert.equal(YALDA_CONFIG.SEAL_DEDICATION, 'تقدیم به دوستان گرامی');
-  assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/AHM-ID/Yalda-Friends');
-  assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://ahm-id.github.io/Yalda-Friends/');
+  assert.equal(YALDA_CONFIG.GITHUB_REPO_URL, 'https://github.com/MHDLabs/Yalda-Friends');
+  assert.equal(YALDA_CONFIG.LIVE_SITE_URL, 'https://mhdlabs.github.io/Yalda-Friends/');
   assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('امیرحسین ملکی'));
   assert.ok(YALDA_CONFIG.CREDIT_TEXT.includes('دوستان گرامی'));
   assert.equal(YALDA_CONFIG.CREDIT_TEXT.includes('همکاران'), false);

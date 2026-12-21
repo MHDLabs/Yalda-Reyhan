@@ -13,16 +13,12 @@ import {
 } from './YaldaIcons';
 
 interface HafezPavilionProps {
-  onPlayChime: (variant: 'reveal') => void;
   onCopyText: (text: string, successMessage: string) => Promise<void>;
 }
 
 type DivinationPhase = 'idle' | 'spinning' | 'revealed';
 
-export const HafezPavilion: React.FC<HafezPavilionProps> = ({
-  onPlayChime,
-  onCopyText,
-}) => {
+export const HafezPavilion: React.FC<HafezPavilionProps> = ({ onCopyText }) => {
   const [phase, setPhase] = useState<DivinationPhase>('idle');
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [ghazal, setGhazal] = useState<HafezGhazal | null>(null);
@@ -41,22 +37,20 @@ export const HafezPavilion: React.FC<HafezPavilionProps> = ({
     };
   }, []);
 
-  const handleDrawFal = async () => {
+  const handleDrawFal = () => {
     if (phase === 'spinning') {
       return;
     }
     setPhase('spinning');
     setJustCopied(false);
 
-    const drawPromise = drawJoyfulFal(currentIndex);
+    const result = drawJoyfulFal(currentIndex);
     const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1800;
 
-    timerRef.current = window.setTimeout(async () => {
-      const result = await drawPromise;
+    timerRef.current = window.setTimeout(() => {
       setGhazal(result.ghazal);
       setCurrentIndex(result.index);
       setPhase('revealed');
-      onPlayChime('reveal');
     }, delayMs);
   };
 

@@ -59,27 +59,45 @@ export interface SolsticeDaylightInfo {
 }
 
 /**
- * Calculates winter solstice daylight progression details for Tehran latitude (~35.7°N).
- * Always stays deterministic and positive around the Yalda turning point.
+ * Estimates daylight duration for Tehran from the date's solar declination.
+ * Sunrise and sunset include the standard atmospheric-refraction correction.
  */
 export function getSolsticeDaylightInfo(now: Date = new Date()): SolsticeDaylightInfo {
   const year = now.getFullYear();
-  const nextNowruz = new Date(Date.UTC(year + 1, 2, 20));
-  const thisNowruz = new Date(Date.UTC(year, 2, 20));
-  const targetNowruz = now < thisNowruz ? thisNowruz : nextNowruz;
+  const month = now.getMonth();
+  const day = now.getDate();
   const msPerDay = 24 * 60 * 60 * 1000;
-  const daysToNowruz = Math.max(
-    1,
-    Math.min(365, Math.ceil((targetNowruz.getTime() - now.getTime()) / msPerDay))
-  );
 
-  // At Tehran solstice (Dec 21): ~9h 45m daylight, ~14h 15m night (~40.6% daylight).
+  // Use UTC date-only values to avoid daylight-saving and timezone boundary errors.
+  const todayUtc = Date.UTC(year, month, day);
+  const thisNowruzUtc = Date.UTC(year, 2, 20);
+  const targetNowruzUtc =
+    todayUtc <= thisNowruzUtc ? thisNowruzUtc : Date.UTC(year + 1, 2, 20);
+  const daysToNowruz = Math.max(0, Math.round((targetNowruzUtc - todayUtc) / msPerDay));
+
+  const dayOfYear = Math.round((todayUtc - Date.UTC(year, 0, 0)) / msPerDay);
+  const latitude = (35.6892 * Math.PI) / 180;
+  const solarDeclination =
+    (-23.44 * Math.cos((2 * Math.PI * (dayOfYear + 10)) / 365.2422) * Math.PI) / 180;
+  const sunriseAltitude = (-0.833 * Math.PI) / 180;
+
+  const cosineHourAngle =
+    (Math.sin(sunriseAltitude) -
+      Math.sin(latitude) * Math.sin(solarDeclination)) /
+    (Math.cos(latitude) * Math.cos(solarDeclination));
+  const hourAngle = Math.acos(Math.max(-1, Math.min(1, cosineHourAngle)));
+  const daylightHours = (24 * hourAngle) / Math.PI;
+
+  const nightMinutes = Math.round((24 - daylightHours) * 60);
+  const nightHours = Math.floor(nightMinutes / 60);
+  const remainingMinutes = nightMinutes % 60;
+
   return {
-    label: 'آغاز فزونی روشنایی',
-    nightDurationText: '۱۴ ساعت و ۱۵ دقیقه شب',
-    growthNote: 'از فردا، هر روز یک دقیقه به روشنایی روز افزوده می‌شود',
+    label: 'روشنایی روز در تهران',
+    nightDurationText: `${toPersianDigits(nightHours)} ساعت و ${toPersianDigits(remainingMinutes)} دقیقه شب`,
+    growthNote: 'پس از انقلاب زمستانی، روشنایی روزها در نیمکره شمالی به‌تدریج بیشتر می‌شود',
     daysToNowruz,
-    daylightSharePercent: 41,
+    daylightSharePercent: Math.round((daylightHours / 24) * 100),
   };
 }
 

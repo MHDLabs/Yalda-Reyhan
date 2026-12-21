@@ -11,36 +11,36 @@ export interface AudioPlayerState {
 type StateListener = (state: AudioPlayerState) => void;
 
 /**
- * Clean HTML5 Audio player streaming real classical Persian Santur & Tar recordings
- * with smooth volume fade, auto-advance playlist looping, and graceful fallback on errors.
+ * HTML5 audio playlist for Persian instrumental recordings.
+ * Request versioning prevents stale play promises and events from reviving stopped audio.
  */
 class PersianAudioPlayer {
   private audio: HTMLAudioElement | null = null;
-  private fadeTimer: number | null = null;
+  private activeTrackUrl: string | null = null;
   private trackIndex = 0;
+  private requestVersion = 0;
   private isPlaying = false;
   private isLoading = false;
   private error: string | null = null;
   private consecutiveFailures = 0;
   private listeners = new Set<StateListener>();
   private readonly targetVolume = 0.58;
+  private fadeTimer: number | null = null;
 
   private emit(): void {
     const snapshot = this.getState();
-    for (const listener of this.listeners) {
-      listener(snapshot);
-    }
+    for (const listener of this.listeners) listener(snapshot);
   }
 
   getState(): AudioPlayerState {
-    const safeIdx =
+    const safeIndex =
       ((this.trackIndex % PERSIAN_AUDIO_TRACKS.length) + PERSIAN_AUDIO_TRACKS.length) %
       PERSIAN_AUDIO_TRACKS.length;
     return {
       isPlaying: this.isPlaying,
       isLoading: this.isLoading,
-      trackIndex: safeIdx,
-      track: PERSIAN_AUDIO_TRACKS[safeIdx],
+      trackIndex: safeIndex,
+      track: PERSIAN_AUDIO_TRACKS[safeIndex],
       error: this.error,
     };
   }
@@ -48,9 +48,7 @@ class PersianAudioPlayer {
   subscribe(listener: StateListener): () => void {
     this.listeners.add(listener);
     listener(this.getState());
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return () => this.listeners.delete(listener);
   }
 
   private clearFade(): void {
@@ -60,49 +58,46 @@ class PersianAudioPlayer {
     }
   }
 
-  private fadeVolumeTo(goal: number, durationMs = 550, onDone?: () => void): void {
+  private fadeVolumeTo(goal: number, durationMs: number, requestVersion: number): void {
     const audio = this.audio;
-    if (!audio) {
-      onDone?.();
-      return;
-    }
+    if (!audio) return;
     this.clearFade();
-    const startVol = audio.volume;
+
+    const startVolume = audio.volume;
     const steps = 14;
-    const stepMs = Math.max(20, Math.round(durationMs / steps));
-    let current = 0;
+    const stepDuration = Math.max(20, Math.round(durationMs / steps));
+    let currentStep = 0;
 
     this.fadeTimer = window.setInterval(() => {
-      current += 1;
-      const ratio = Math.min(1, current / steps);
-      audio.volume = Math.max(0, Math.min(1, startVol + (goal - startVol) * ratio));
-      if (current >= steps) {
+      if (requestVersion !== this.requestVersion) {
         this.clearFade();
-        onDone?.();
+        return;
       }
-    }, stepMs);
+
+      currentStep += 1;
+      const progress = Math.min(1, currentStep / steps);
+      audio.volume = Math.max(0, Math.min(1, startVolume + (goal - startVolume) * progress));
+      if (currentStep >= steps) this.clearFade();
+    }, stepDuration);
   }
 
   private ensureAudio(): HTMLAudioElement | null {
-    if (typeof window === 'undefined') {
-      return null;
-    }
-    if (this.audio) {
-      return this.audio;
-    }
+    if (typeof window === 'undefined') return null;
+    if (this.audio) return this.audio;
+
     const audio = new Audio();
     audio.preload = 'none';
-    audio.crossOrigin = 'anonymous';
-    audio.volume = 0;
+    audio.volume = 0.01;
 
     audio.addEventListener('waiting', () => {
-      if (this.isPlaying) {
+      if (this.isPlaying && !audio.paused) {
         this.isLoading = true;
         this.emit();
       }
     });
 
     audio.addEventListener('playing', () => {
+      if (!this.isPlaying || audio.paused) return;
       this.isLoading = false;
       this.error = null;
       this.consecutiveFailures = 0;
@@ -110,59 +105,87 @@ class PersianAudioPlayer {
     });
 
     audio.addEventListener('canplay', () => {
+      if (!this.isPlaying || audio.paused) return;
       this.isLoading = false;
       this.emit();
     });
 
     audio.addEventListener('ended', () => {
-      this.consecutiveFailures = 0;
-      void this.nextTrack();
+      if (this.isPlaying && !audio.paused) {
+        this.consecutiveFailures = 0;
+        void this.nextTrack();
+      }
     });
 
     audio.addEventListener('error', () => {
-      if (!this.isPlaying) {
-        return;
-      }
+      if (!this.isPlaying || !this.isCurrentSource(audio)) return;
+
       this.consecutiveFailures += 1;
       if (this.consecutiveFailures < PERSIAN_AUDIO_TRACKS.length) {
         this.trackIndex = (this.trackIndex + 1) % PERSIAN_AUDIO_TRACKS.length;
         void this.loadAndPlayCurrent();
-      } else {
-        this.isPlaying = false;
-        this.isLoading = false;
-        this.error = 'پخش موسیقی در حال حاضر ممکن نیست؛ اتصال اینترنت را بررسی کنید';
-        this.emit();
+        return;
       }
+
+      this.requestVersion += 1;
+      this.clearFade();
+      this.isPlaying = false;
+      this.isLoading = false;
+      this.error = 'پخش موسیقی در دسترس نیست؛ لطفاً اتصال اینترنت را بررسی کنید';
+      audio.pause();
+      this.emit();
     });
 
     this.audio = audio;
     return audio;
   }
 
+  private isCurrentSource(audio: HTMLAudioElement): boolean {
+    if (typeof window === 'undefined') return false;
+    const currentUrl = new URL(this.getState().track.url, window.location.href).href;
+    return audio.src === currentUrl;
+  }
+
   private async loadAndPlayCurrent(): Promise<void> {
     const audio = this.ensureAudio();
-    if (!audio) {
-      return;
-    }
+    if (!audio) return;
+
+    const requestVersion = ++this.requestVersion;
     const track = this.getState().track;
-    this.error = null;
-    this.isLoading = true;
+
+    this.clearFade();
     this.isPlaying = true;
+    this.isLoading = true;
+    this.error = null;
     this.emit();
 
-    if (audio.src !== track.url) {
+    audio.pause();
+    audio.volume = 0.01;
+
+    if (this.activeTrackUrl !== track.url) {
+      this.activeTrackUrl = track.url;
       audio.src = track.url;
       audio.load();
     }
-    audio.volume = 0.01;
 
     try {
       await audio.play();
-      this.fadeVolumeTo(this.targetVolume, 700);
+      // A newer start, track change, or stop owns the audio element now.
+      if (requestVersion !== this.requestVersion) return;
+      if (!this.isPlaying) {
+        audio.pause();
+        return;
+      }
+
+      this.isLoading = false;
+      this.emit();
+      this.fadeVolumeTo(this.targetVolume, 650, requestVersion);
     } catch {
+      if (requestVersion !== this.requestVersion) return;
       this.isPlaying = false;
       this.isLoading = false;
       this.error = 'برای شروع موسیقی دوباره روی دکمه پخش بزنید';
+      audio.pause();
       this.emit();
     }
   }
@@ -173,24 +196,25 @@ class PersianAudioPlayer {
   }
 
   stop(): void {
+    this.requestVersion += 1;
+    this.clearFade();
     this.isPlaying = false;
     this.isLoading = false;
-    this.emit();
-    const audio = this.audio;
-    if (!audio) {
-      return;
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.volume = 0.01;
     }
-    this.fadeVolumeTo(0, 320, () => {
-      audio.pause();
-    });
+    this.emit();
   }
 
   async nextTrack(): Promise<void> {
+    this.consecutiveFailures = 0;
     this.trackIndex = (this.trackIndex + 1) % PERSIAN_AUDIO_TRACKS.length;
     await this.loadAndPlayCurrent();
   }
 
   async prevTrack(): Promise<void> {
+    this.consecutiveFailures = 0;
     this.trackIndex =
       (this.trackIndex - 1 + PERSIAN_AUDIO_TRACKS.length) % PERSIAN_AUDIO_TRACKS.length;
     await this.loadAndPlayCurrent();
@@ -198,8 +222,3 @@ class PersianAudioPlayer {
 }
 
 export const yaldaMusic = new PersianAudioPlayer();
-
-// Kept as a no-op helper so interaction call sites remain clean without cheesy synthetic chimes.
-export function playGentleChime(_variant: 'unseal' | 'reveal' | 'blessing' = 'unseal'): void {
-  // Real classical Persian recordings handle the musical atmosphere cleanly.
-}

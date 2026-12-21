@@ -145,7 +145,7 @@ export const HeroPostcard: React.FC<HeroPostcardProps> = ({ onJumpToFal }) => {
                   {solstice.growthNote}
                 </p>
                 <p className="text-[11px] text-amber-200/72 tabular-nums">
-                  {solstice.nightDurationText} · طولانی‌ترین شب نیمکره شمالی
+                  {solstice.nightDurationText} · محاسبه تقریبی برای تهران
                 </p>
               </div>
             </div>

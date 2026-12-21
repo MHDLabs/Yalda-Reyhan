@@ -39,11 +39,8 @@ export const YALDA_CONFIG = {
     'دوستان گرامی، یلدا بهانه‌ای است برای مکثی کوتاه میان روزهای پرشتاب، تا قدردان رفاقت، همدلی و لحظه‌های ارزشمندی باشیم که در کنار یکدیگر ساختیم. از صمیم قلب برای شما شبی گرم و آرام، دلی سرشار از امید و سپیده‌دمانی روشن در روزهای پیش رو آرزو دارم.',
   POSTCARD_SECOND_PARAGRAPH:
     'باشد که از این پس نیز همچون همیشه، کنار هم لبخند بزنیم، از لحظه‌های خوب شاد شویم و هر صبح را با انگیزه و آرامش بیشتری آغاز کنیم. یلدایتان فرخنده و پربرکت باد.',
-  ENABLE_LIVE_HAFEZ_API: false,
-  LIVE_HAFEZ_API_URL: 'https://api.ganjoor.net/api/ganjoor/hafez/faal',
-  LIVE_API_TIMEOUT_MS: 2500,
-  GITHUB_REPO_URL: 'https://github.com/AHM-ID/Yalda-Friends',
-  LIVE_SITE_URL: 'https://ahm-id.github.io/Yalda-Friends/',
+  GITHUB_REPO_URL: 'https://github.com/MHDLabs/Yalda-Friends',
+  LIVE_SITE_URL: 'https://mhdlabs.github.io/Yalda-Friends/',
   CREDIT_TEXT: 'ساخته شده با مهر توسط امیرحسین ملکی · تقدیم به دوستان گرامی در شب یلدا',
 } as const;
 
@@ -57,7 +54,7 @@ export interface PersianAudioTrack {
 
 /**
  * Curated real instrumental Persian classical recordings (zero vocals).
- * Streamed directly from Internet Archive with CORS enabled.
+ * Streamed directly from Internet Archive using standard browser media playback.
  */
 export const PERSIAN_AUDIO_TRACKS: readonly PersianAudioTrack[] = [
   {

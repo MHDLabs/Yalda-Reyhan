@@ -46,6 +46,35 @@ export const YaldaTraditions: React.FC = () => {
     );
   };
 
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number
+  ) => {
+    let nextIndex: number;
+
+    switch (event.key) {
+      case 'ArrowLeft':
+        nextIndex = (currentIndex + 1) % YALDA_TRADITIONS.length;
+        break;
+      case 'ArrowRight':
+        nextIndex = (currentIndex - 1 + YALDA_TRADITIONS.length) % YALDA_TRADITIONS.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = YALDA_TRADITIONS.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const next = YALDA_TRADITIONS[nextIndex];
+    setSelectedId(next.id);
+    document.getElementById(`tradition-tab-${next.id}`)?.focus();
+  };
+
   return (
     <section
       id="culture"
@@ -73,15 +102,18 @@ export const YaldaTraditions: React.FC = () => {
         aria-label="بخش‌های فرهنگ شب یلدا"
         className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
       >
-        {YALDA_TRADITIONS.map((item) => {
+        {YALDA_TRADITIONS.map((item, index) => {
           const isActive = item.id === selectedId;
           return (
             <button
               key={item.id}
+              id={`tradition-tab-${item.id}`}
               type="button"
               role="tab"
+              tabIndex={isActive ? 0 : -1}
               aria-selected={isActive}
-              aria-controls={`tradition-panel-${item.id}`}
+              aria-controls="tradition-panel"
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
               onClick={() => setSelectedId(item.id)}
               className={`glass-panel flex min-h-[116px] flex-col items-center justify-center rounded-2xl px-4 py-5 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 ${
                 isActive
@@ -103,8 +135,9 @@ export const YaldaTraditions: React.FC = () => {
 
       {/* Active cultural story showcase */}
       <div
-        id={`tradition-panel-${selected.id}`}
+        id="tradition-panel"
         role="tabpanel"
+        aria-labelledby={`tradition-tab-${selected.id}`}
         aria-live="polite"
         data-testid="tradition-panel"
         className="glass-panel rounded-3xl px-6 py-9 sm:px-10 sm:py-11 md:px-14"
